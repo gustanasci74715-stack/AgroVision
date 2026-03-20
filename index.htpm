@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>AgroFlow</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body{margin:0;font-family:-apple-system;background:#f1f5f9;}
+h1{text-align:center;background:white;padding:15px;}
+
+.box{
+ background:white;
+ margin:10px;
+ padding:15px;
+ border-radius:15px;
+}
+
+button{
+ background:#22c55e;
+ padding:10px;
+ border:none;
+ border-radius:10px;
+ width:100%;
+}
+
+input,select{
+ width:100%;
+ padding:10px;
+ margin:5px 0;
+}
+
+.screen{display:none;}
+
+#menu{
+ position:fixed;
+ bottom:0;
+ width:100%;
+ display:flex;
+ justify-content:space-around;
+ background:white;
+ padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌿 AgroFlow</h1>
+
+<!-- LOGIN -->
+<div id="auth">
+<div class="box">
+
+<select id="lang">
+<option>Português</option>
+<option>English</option>
+</select>
+
+<input id="email" placeholder="Email">
+<input id="password" type="password">
+
+<button onclick="login()">Entrar</button>
+
+</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<!-- HOME -->
+<div id="home" class="screen">
+<div class="box">
+<h2>📊 Dashboard</h2>
+<p id="info"></p>
+</div>
+</div>
+
+<!-- POMARES -->
+<div id="pomares" class="screen">
+<div class="box">
+
+<select id="tipo">
+<option>Macieira</option>
+<option>Pereira</option>
+<option>Cerejeira</option>
+<option>Pessegueiro</option>
+<option>Laranjeira</option>
+<option>Oliveira</option>
+<option>Figueira</option>
+<option>Amendoeira</option>
+<option>Limoeiro</option>
+<option>Ameixeira</option>
+</select>
+
+<button onclick="add()">Adicionar</button>
+
+<ul id="lista"></ul>
+
+</div>
+</div>
+
+<!-- MAPA -->
+<div id="mapa" class="screen">
+<div class="box">
+<h2>🌍 Mapa</h2>
+<div id="map" style="height:300px"></div>
+<button onclick="mapa()">Carregar mapa</button>
+</div>
+</div>
+
+</div>
+
+<!-- MENU -->
+<div id="menu">
+<button onclick="mostrar('home')">🏠</button>
+<button onclick="mostrar('pomares')">🌳</button>
+<button onclick="mostrar('mapa')">🌍</button>
+</div>
+
+<script>
+
+function login(){
+ auth.style.display="none";
+ app.style.display="block";
+ mostrar("home");
+}
+
+function mostrar(sec){
+ document.querySelectorAll(".screen").forEach(s=>s.style.display="none");
+ document.getElementById(sec).style.display="block";
+}
+
+function add(){
+ let dados=JSON.parse(localStorage.getItem("pomares"))||[];
+
+ dados.push({tipo:tipo.value});
+
+ localStorage.setItem("pomares",JSON.stringify(dados));
+
+ lista.innerHTML+=`<li>${tipo.value}</li>`;
+}
+
+// MAPA PROFISSIONAL
+function mapa(){
+
+ let map = L.map('map').setView([38.7,-9.1],6);
+
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+ let dados=JSON.parse(localStorage.getItem("pomares"))||[];
+
+ dados.forEach(p=>{
+  let lat=38+Math.random();
+  let lon=-9+Math.random();
+
+  L.marker([lat,lon]).addTo(map)
+  .bindPopup(p.tipo);
+ });
+}
+
+</script>
+
+</body>
+</html>
